@@ -3,21 +3,21 @@ root: ./
 name: simulation
 socket_name: mrs
 attach: false
-tmux_options: -f /etc/ctu-mrs/tmux.conf
+tmux_options: -f <%= `ros2 pkg prefix --share mrs_uav_core`.strip %>/config/tmux.conf
 # you can modify these
 startup_window: map_plan
 pre_window:
   - export UAV_NAME=uav1
   - export USE_SIM_TIME="true"
   - export UAV_TYPE="x500"
-  - export RMW_IMPLEMENTATION=rmw_zenoh_cpp
+  - export RMW_IMPLEMENTATION=${RMW_IMPLEMENTATION:-rmw_zenoh_cpp}
   - export PLATFORM_CONFIG=`ros2 pkg prefix mrs_uav_gazebo_simulator`/share/mrs_uav_gazebo_simulator/config/mrs_uav_system/$UAV_TYPE.yaml
   - export WORLD_FILE=`ros2 pkg prefix mrs_gazebo_common_resources`/share/mrs_gazebo_common_resources/worlds/pine_forest.sdf
 windows:
   - router:
       layout: tiled
       panes:
-        - ros2 run rmw_zenoh_cpp rmw_zenohd
+        - if [ "$RMW_IMPLEMENTATION" = "rmw_zenoh_cpp" ]; then ros2 run rmw_zenoh_cpp rmw_zenohd; else echo "RMW_IMPLEMENTATION=$RMW_IMPLEMENTATION, the zenoh router is not needed"; fi
   - gazebo:
       layout: tiled
       panes:
